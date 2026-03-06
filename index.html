@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>RHPD Verwaltungssystem</title>
+<style>
+body{font-family:Arial;background:#0f172a;color:white;margin:0}
+header{background:#020617;padding:15px}
+h1{margin:0}
+.container{padding:20px}
+.card{background:#1e293b;padding:15px;border-radius:10px;margin-bottom:20px}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #334155;padding:8px;text-align:left}
+th{background:#334155}
+input,select,button{padding:6px;margin:4px}
+#loginBox{max-width:400px;margin:120px auto;background:#1e293b;padding:25px;border-radius:10px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div id="loginBox">
+<h2>RHPD Login</h2>
+<input id="username" placeholder="Benutzername"><br>
+<input id="password" type="password" placeholder="Passwort"><br>
+<button onclick="login()">Login</button>
+<p id="loginError"></p>
+</div>
+
+<div id="app" class="hidden">
+<header>
+<h1>Rheinland Police Department System</h1>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>Officer hinzufügen</h2>
+<input id="name" placeholder="Name">
+<input id="hireDate" type="date">
+<input id="promotionDate" type="date">
+<input id="rank" placeholder="Dienstgrad">
+<input id="unit" placeholder="Einheit">
+<input id="training" placeholder="Ausbildungen (Komma getrennt)">
+<button onclick="addOfficer()">Speichern</button>
+</div>
+
+<div class="card">
+<h2>Personal Liste (max 25 Officers)</h2>
+<table id="officerTable">
+<thead>
+<tr>
+<th>Name</th>
+<th>Einstellungsdatum</th>
+<th>Beförderung</th>
+<th>Dienstgrad</th>
+<th>Einheit</th>
+<th>Ausbildungen</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>Ausbildungs Kalender</h2>
+<input id="trainingTitle" placeholder="Ausbildung">
+<input id="trainingDate" type="date">
+<input id="trainer" placeholder="Ausbilder">
+<button onclick="addTraining()">Termin hinzufügen</button>
+<ul id="calendar"></ul>
+</div>
+
+</div>
+</div>
+
+<script>
+
+const users=[
+ {user:"chief",pass:"rhpd123"},
+ {user:"trainer",pass:"training123"}
+];
+
+function login(){
+ const u=document.getElementById("username").value;
+ const p=document.getElementById("password").value;
+ const found=users.find(x=>x.user===u && x.pass===p);
+ if(found){
+ document.getElementById("loginBox").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ }else{
+ document.getElementById("loginError").innerText="Login falsch";
+ }
+}
+
+let officers=JSON.parse(localStorage.getItem("officers")||"[]");
+let trainings=JSON.parse(localStorage.getItem("trainings")||"[]");
+
+function save(){
+ localStorage.setItem("officers",JSON.stringify(officers));
+ localStorage.setItem("trainings",JSON.stringify(trainings));
+}
+
+function renderOfficers(){
+ const tbody=document.querySelector("#officerTable tbody");
+ tbody.innerHTML="";
+ officers.forEach(o=>{
+ const tr=document.createElement("tr");
+ tr.innerHTML=`
+ <td>${o.name}</td>
+ <td>${o.hireDate}</td>
+ <td>${o.promotionDate}</td>
+ <td>${o.rank}</td>
+ <td>${o.unit}</td>
+ <td>${o.training}</td>`;
+ tbody.appendChild(tr);
+ });
+}
+
+function addOfficer(){
+ if(officers.length>=25){
+ alert("Maximal 25 Officers erlaubt");
+ return;
+ }
+ const officer={
+ name:document.getElementById("name").value,
+ hireDate:document.getElementById("hireDate").value,
+ promotionDate:document.getElementById("promotionDate").value,
+ rank:document.getElementById("rank").value,
+ unit:document.getElementById("unit").value,
+ training:document.getElementById("training").value
+ };
+ officers.push(officer);
+ save();
+ renderOfficers();
+}
+
+function renderTrainings(){
+ const list=document.getElementById("calendar");
+ list.innerHTML="";
+ trainings.forEach(t=>{
+ const li=document.createElement("li");
+ li.textContent=t.date+" - "+t.title+" ("+t.trainer+")";
+ list.appendChild(li);
+ });
+}
+
+function addTraining(){
+ const training={
+ title:document.getElementById("trainingTitle").value,
+ date:document.getElementById("trainingDate").value,
+ trainer:document.getElementById("trainer").value
+ };
+ trainings.push(training);
+ save();
+ renderTrainings();
+}
+
+renderOfficers();
+renderTrainings();
+
+</script>
+
+</body>
+</html>
